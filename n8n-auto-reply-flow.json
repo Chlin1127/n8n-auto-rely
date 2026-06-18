@@ -1,0 +1,161 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "url": "https://xxx.pythonanywhere.com/generate-docx",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -368,
+        -96
+      ],
+      "id": "8753ccf3-4a69-450b-a52b-ee1fd321d610",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $now.month }}月份出勤記錄表_Celia",
+        "message": "xxx 你好， \n\n附檔為這個月的工作紀錄表 \n再麻煩你，謝謝~  \n\nBest regards, \nCelia\n\n",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          },
+          "replyTo": "={{ $json.From }}",
+          "threadId": "={{ $('Gmail Trigger').item.json.threadId }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -176,
+        -96
+      ],
+      "id": "d79baf73-cbb3-4dfc-b1ab-27c255b78e09",
+      "name": "Create a draft",
+      "webhookId": "xxx-8119-4096-94dd-c4e13108ae8d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xxx",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "custom"
+            }
+          ]
+        },
+        "filters": {
+          "sender": "xxx@ntub.edu.tw "
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -704,
+        -96
+      ],
+      "id": "1edfd52a-d122-4358-a9c6-53ed05188cf8",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "xxx",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9aa2edbb-f51d-4b50-b88a-97602cd4dbd9",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "工作記錄表",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -544,
+        96
+      ],
+      "id": "b2d15f69-c78d-457e-97b6-7ac020cc79d0",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "931ada52-e6eb-4d23-923a-f9f27f82278a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bc4ba5e7558d838737b4f17e0b74e439ec2f75b82f5503b1ef317e81ae1a71f6"
+  },
+  "id": "xxx",
+  "tags": []
+}
